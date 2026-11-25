@@ -34,9 +34,9 @@ flowchart TB
         end
     end
 
-    U -. 1. resuelve .-> DNS
-    U -- 2. HTTPS --> P443 --> NPM
-    U -- HTTP, redirige a HTTPS --> P80 --> NPM
+    U -.->|"1: resuelve"| DNS
+    U -->|"2: HTTPS"| P443 --> NPM
+    U -->|"HTTP, redirige a HTTPS"| P80 --> NPM
     P81 --> NPM
     NPM --> KUMA & OST & BS & WK
     OST --- OSTDB
