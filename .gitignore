@@ -1,0 +1,4 @@
+# Secretos y datos de los contenedores: nunca al repositorio
+.env
+data/
+letsencrypt/

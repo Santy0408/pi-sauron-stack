@@ -1,0 +1,55 @@
+# BookStack + MariaDB: wiki de equipo (Estantes > Libros > Capitulos > Paginas).
+# La BD solo esta en la red interna; NPM llega a bookstack:80 por la red "proxy".
+services:
+  db:
+    image: mariadb:11.4
+    container_name: bookstack-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS}
+      MARIADB_DATABASE: bookstack
+      MARIADB_USER: bookstack
+      MARIADB_PASSWORD: ${DB_PASS}
+    volumes:
+      - db:/var/lib/mysql
+    networks:
+      - bookstack-int
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+
+  bookstack:
+    image: linuxserver/bookstack:latest
+    container_name: bookstack
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Madrid
+      APP_URL: https://bookstack.macki4all.es   # debe coincidir con el dominio o fallan los enlaces
+      APP_KEY: ${APP_KEY}                       # clave de cifrado de Laravel (base64:...)
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: bookstack
+      DB_USERNAME: bookstack
+      DB_PASSWORD: ${DB_PASS}
+    volumes:
+      - config:/config                          # subidas, imagenes y configuracion
+    expose:
+      - "80"
+    networks:
+      - bookstack-int
+      - proxy
+
+volumes:
+  db:
+  config:
+
+networks:
+  bookstack-int:
+  proxy:
+    external: true

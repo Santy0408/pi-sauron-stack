@@ -1,0 +1,21 @@
+# Uptime Kuma: monitorizacion de los servicios. Sin puertos publicados (expose).
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    expose:
+      - "3001"              # solo visible dentro de Docker (NPM -> uptime-kuma:3001)
+    volumes:
+      - kuma:/app/data
+    networks:
+      - proxy
+
+volumes:
+  kuma:
+    name: uptime-kuma_kuma  # el volumen que creo la P10 (carpeta uptime-kuma): se conservan los monitores
+    # sin external: si no existe se crea; si existe (P10) se reutiliza
+
+networks:
+  proxy:
+    external: true

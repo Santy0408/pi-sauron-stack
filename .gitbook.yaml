@@ -1,0 +1,5 @@
+# GitBook (Git Sync) lee la documentacion de la carpeta docs/
+root: ./docs/
+structure:
+  readme: README.md
+  summary: SUMMARY.md

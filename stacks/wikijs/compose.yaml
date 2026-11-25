@@ -1,0 +1,47 @@
+# Wiki.js 2 + PostgreSQL: wiki en Markdown con editor visual, historial y diagramas Mermaid.
+# La BD solo esta en la red interna; NPM llega a wikijs:3000 por la red "proxy".
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wikijs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wiki
+      POSTGRES_USER: wikijs
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - db:/var/lib/postgresql/data
+    networks:
+      - wikijs-int
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wikijs -d wiki"]
+      interval: 10s
+      retries: 10
+
+  wikijs:
+    image: requarks/wiki:2
+    container_name: wikijs
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: wikijs
+      DB_PASS: ${DB_PASS}
+      DB_NAME: wiki
+    expose:
+      - "3000"
+    networks:
+      - wikijs-int
+      - proxy
+
+volumes:
+  db:
+
+networks:
+  wikijs-int:
+  proxy:
+    external: true

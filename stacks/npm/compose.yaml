@@ -1,0 +1,20 @@
+# Nginx Proxy Manager: unico punto de entrada (80/443) y certificados Let's Encrypt.
+# El panel (81) solo escucha en 127.0.0.1: primer acceso por tunel SSH.
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:81:81"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
