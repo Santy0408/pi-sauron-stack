@@ -1,4 +1,3 @@
-# Configuracion del sitio de GitBook (Git Sync): un unico espacio cuyo contenido esta en ./docs
 $schema: https://api.gitbook.com/gitbook-docs.yaml
 site:
   title: pi-sauron-stack
